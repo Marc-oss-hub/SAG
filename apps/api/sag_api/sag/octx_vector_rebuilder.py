@@ -122,14 +122,15 @@ async def rebuild_vectors(
         raise ValueError("OCTX vector batch size must be positive")
     if reuse_batch_size < 1:
         raise ValueError("OCTX reused vector batch size must be positive")
-    from zleap.sag.core.ai.factory import get_embedding_client
-    from zleap.sag.core.storage.client import get_vector_client
-    from zleap.sag.db import get_session_factory
     from zleap.sag.db.models import Entity, EventEntity, SourceChunk, SourceEvent
 
-    embedding = embedding_client or await get_embedding_client(scenario="general")
-    vector_store = vector_store or get_vector_client()
-    sessions = session_factory or get_session_factory()
+    # 0.8.2 无全局客户端/会话工厂:必须由调用方(engine_manager)注入引擎级资源。
+    if embedding_client is None or vector_store is None or session_factory is None:
+        raise RuntimeError(
+            "0.8.2 无全局资源:rebuild_vectors 必须注入 session_factory / embedding_client / vector_store"
+        )
+    embedding = embedding_client
+    sessions = session_factory
     reusable: set[str] = set()
     reuse_reader = None
     if enable_vector_reuse and package_path is not None and plan_path is not None:
@@ -175,10 +176,10 @@ async def rebuild_vectors(
                 statement = select(model)
                 if join_event:
                     statement = statement.join(SourceEvent, SourceEvent.id == EventEntity.event_id).where(
-                        SourceEvent.source_config_id == source_config_id
+                        SourceEvent.data_source_id == source_config_id
                     )
                 else:
-                    statement = statement.where(model.source_config_id == source_config_id)
+                    statement = statement.where(model.data_source_id == source_config_id)
                 if last_id:
                     statement = statement.where(model.id > last_id)
                 records: Sequence[Any] = (

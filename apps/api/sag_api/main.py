@@ -23,7 +23,6 @@ from sag_api.core.logging import RequestContextMiddleware, configure_logging, ge
 from sag_api.generation import LLMClient
 from sag_api.jobs import InProcessAsyncQueue
 from sag_api.sag import EngineManager
-from sag_api.sag.compat import install_zleap_sag_extract_compat
 
 log = get_logger("app")
 
@@ -66,9 +65,8 @@ async def lifespan(app: FastAPI):
         if any(recovery.values()):
             log.info("OCTX 启动恢复完成 %s", recovery)
 
-    # zleap-sag 内部也调用 LiteLLM；全局 pre-call policy 让它与 Muse 生成链
-    # 共享相同的 provider 参数，而不修改依赖包。
-    install_zleap_sag_extract_compat()
+    # 0.8.2 起 zleap 的 structured_output_mode(json_schema/json_object)与契约校验
+    # 已内置,原 0.7.1 的 extract compat monkeypatch 整体移除(REQ-6)。
     litellm_policy = install_litellm_policy(settings)
     app.state.engine_manager = EngineManager(settings)
     app.state.llm = LLMClient(settings)

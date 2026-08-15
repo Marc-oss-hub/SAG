@@ -7,7 +7,7 @@ import tempfile
 import pytest
 
 _TMP = tempfile.mkdtemp(prefix="sag-test-")
-os.environ.setdefault("SAG_DATABASE_URL", f"sqlite+aiosqlite:///{_TMP}/sag.db")
+os.environ.setdefault("SAG_DATABASE_URL", f"sqlite+aiosqlite:///{_TMP}/sag.db?timeout=30")
 os.environ.setdefault("SAG_DATA_DIR", f"{_TMP}/sag")
 os.environ.setdefault("SAG_UPLOAD_DIR", f"{_TMP}/uploads")
 os.environ.setdefault("SAG_DEBUG", "false")

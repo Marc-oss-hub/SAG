@@ -216,6 +216,10 @@ class ProcessCheckpoint(BaseModel):
     event_ids: list[str] = []
     eventless_chunk_ids: list[str] = []
     token_usage: int = 0
+    # 0.8.2 管线定位信息:恢复路径重建 ChunkSetRef 必需。
+    generation_id: str | None = None
+    chunk_version: str | None = None
+    source_version: str | None = None
     event_entity_quality: EventEntityQuality = Field(
         default_factory=EventEntityQuality
     )

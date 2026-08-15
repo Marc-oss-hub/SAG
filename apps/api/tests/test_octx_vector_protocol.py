@@ -421,7 +421,7 @@ async def test_write_vector_payload_creates_valid_vectors_v01_package(tmp_path: 
     assert fallback_embedding.calls == [["A"]]
 
     from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-    from zleap.sag.db.base import Base
+    from zleap.sag.db.schema import create_missing_relation_tables
 
     from sag_api.sag.octx_importer import import_structured_plan
     from sag_api.sag.octx_vector_rebuilder import rebuild_vectors
@@ -429,7 +429,7 @@ async def test_write_vector_payload_creates_valid_vectors_v01_package(tmp_path: 
     engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'sag.db'}")
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     async with engine.begin() as connection:
-        await connection.run_sync(Base.metadata.create_all)
+        await create_missing_relation_tables(engine, "normal")
     await import_structured_plan(
         plan_path,
         namespace,
